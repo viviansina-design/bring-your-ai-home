@@ -182,7 +182,7 @@ def make_tts(text: str, cfg: dict):
     name = f"msg_{uuid.uuid4().hex[:10]}.wav"
     out = AUDIO_DIR / name
     try:
-        ok = tts_mod.synthesize(text, str(out), v["ref_wav"], v["ref_text"],
+        ok = tts_mod.synthesize(tts_mod.clean_for_speech(text), str(out), v["ref_wav"], v["ref_text"],
                                 float(v.get("speed", 1.0)), int(v.get("steps", 16)))
         return f"/audio/{name}" if ok else None
     except Exception as e:
@@ -414,12 +414,14 @@ async def api_voice_stream(file: UploadFile = File(...)):
                         out_q.put(("delta", {"text": delta}))
                         sents, buf = _pop_sentences(buf)
                         for s in sents:
-                            if tts_mod.clean_for_speech(s):
-                                tts_q.put(s)
+                            say = tts_mod.clean_for_speech(s)   # 去掉括号动作再合成，避免停顿/念出来
+                            if say:
+                                tts_q.put(say)
                 except Exception as e:
                     out_q.put(("error", {"msg": str(e)[:100]}))
-                if buf.strip() and tts_mod.clean_for_speech(buf):
-                    tts_q.put(buf)
+                tail = tts_mod.clean_for_speech(buf)
+                if tail:
+                    tts_q.put(tail)
                 tts_q.put(None)
                 out_q.put(("llm_done", None))
 

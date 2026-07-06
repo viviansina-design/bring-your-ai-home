@@ -33,8 +33,9 @@ def _load(ref_audio_path: str, ref_text: str):
 
 def clean_for_speech(text: str) -> str:
     """去掉动作神态括号、表情、markdown记号，只留下要念出来的话。"""
-    text = re.sub(r"（[^）]*）|\([^)]*\)", "", text)
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    text = re.sub(r"[（(][^）)]*[）)]", "", text)   # 成对括号，含中英混用
+    text = re.sub(r"[（(][^）)]*$", "", text)        # 结尾未闭合的括号动作
     text = re.sub(r"[*#_`~\[\]]", "", text)
     text = re.sub(r"[\U0001F000-\U0001FAFF☀-➿]", "", text)
     text = re.sub(r"\s+", " ", text).strip()
