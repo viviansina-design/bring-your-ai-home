@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!-- 把下面的“小伙伴”换成你的 AI 伙伴名字即可 / Change "小伙伴" to your companion's name -->
+<title>小伙伴</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4c0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=10">
+</head>
+<body>
+
+<!-- 盾牌 logo（可替换成任意你喜欢的图标）/ shield logo, swap for any icon you like -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shield" viewBox="0 0 48 56">
+  <path d="M24 2 L44 9 V27 C44 41 35 50 24 54 C13 50 4 41 4 27 V9 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M24 9 L38 14 V27 C38 37 31 44 24 47 C17 44 10 37 10 27 V14 Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+  <path d="M24 16 L26 22 L32 22 L27 26 L29 32 L24 28 L19 32 L21 26 L16 22 L22 22 Z" fill="currentColor"/>
+</symbol></svg>
+
+<div id="hero">
+  <div id="hero-head">
+    <div class="hero-kicker">LOCAL · COMPANION</div>
+    <div class="hero-title">小伙伴 · 陪伴智能体</div>
+    <div class="hero-rule"></div>
+  </div>
+
+  <div id="window">
+    <div id="titlebar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <div class="tb-text">LOCAL · COMPANION</div>
+    </div>
+
+    <div id="window-body">
+      <!-- 侧边栏：仅电脑/iPad 宽屏显示 -->
+      <aside id="sidebar">
+        <div class="sb-head">
+          <svg class="sb-logo" viewBox="0 0 48 56"><use href="#shield"/></svg>
+          <span>我的伙伴</span>
+        </div>
+        <div class="sb-search"><svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>搜索…</span></div>
+        <div class="sb-list">
+          <div class="friend active">
+            <div class="fav">💬<img src="/avatar.png" alt="" onerror="this.remove()"></div>
+            <div class="fmeta"><div class="fname">小伙伴</div><div class="flast" id="sbLast">在线</div></div>
+            <div class="ftime">在线</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主聊天列 -->
+      <div id="main-col">
+        <header id="topbar">
+          <div class="avatar">💬<img src="/avatar.png" alt="" onerror="this.remove()"></div>
+          <div class="title">
+            <div class="name">小伙伴</div>
+            <div class="sub" id="status">在线</div>
+          </div>
+          <button id="callBtn" title="语音通话" aria-label="语音通话">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M6.5 4 H9 L10.5 8 L8.7 9.5 C9.5 11.5 12.5 14.5 14.5 15.3 L16 13.5 L20 15 V17.5 C20 19 18.8 20 17.3 19.8 C10.5 19 5 13.5 4.2 6.7 C4 5.2 5 4 6.5 4 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
+        </header>
+
+        <main id="chat"></main>
+
+        <footer id="inputbar">
+          <button id="modeBtn" title="切换语音/键盘" aria-label="语音">
+            <svg viewBox="0 0 24 24" class="ic"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 11 C6 15 8.5 17 12 17 C15.5 17 18 15 18 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17 V21 M9 21 H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <input id="textInput" type="text" placeholder="发消息…" autocomplete="off">
+          <button id="sendBtn">发送</button>
+          <button id="holdBtn" class="hidden">按住说话</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 语音通话页 -->
+<div id="callOverlay" class="hidden">
+  <div class="call-top">
+    <div class="call-name">小伙伴</div>
+    <div class="call-divider">
+      <svg viewBox="0 0 140 40" fill="none">
+        <path d="M10 20 H58" stroke="#c6a24c" stroke-width="1" opacity=".7"/>
+        <path d="M82 20 H130" stroke="#c6a24c" stroke-width="1" opacity=".7"/>
+        <circle cx="70" cy="20" r="6" stroke="#d8bc72" stroke-width="1.4" fill="none"/>
+        <circle cx="70" cy="20" r="2.4" fill="#d8bc72"/>
+      </svg>
+    </div>
+  </div>
+  <div class="call-avatar" id="callAvatar">💬<img src="/avatar.png" alt="" onerror="this.remove()"></div>
+  <div class="call-state" id="callState">你可以开始说话…</div>
+  <div class="call-text" id="callText"></div>
+  <div class="call-controls">
+    <button id="callHold" aria-label="麦克风">
+      <svg viewBox="0 0 24 24" class="ic"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 11 C6 15 8.5 17 12 17 C15.5 17 18 15 18 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17 V21 M9 21 H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <button id="callEnd" aria-label="挂断">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M4 14 C9 9 15 9 20 14 L18 17 L14.5 15.5 L14.5 12.8 C12.8 12.2 11.2 12.2 9.5 12.8 L9.5 15.5 L6 17 Z" fill="currentColor" transform="rotate(135 12 13)"/></svg>
+    </button>
+  </div>
+</div>
+
+<audio id="player"></audio>
+<script src="/app.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 伙伴 · 家长后台</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang SC", sans-serif; background: #f5f5f5; color: #333; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; color: #7f0909; margin: 12px 0 16px; }
+h2 { font-size: 16px; margin: 22px 0 10px; color: #7f0909; }
+.card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+label { display: block; font-size: 14px; margin: 10px 0 4px; color: #666; }
+input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; font-family: inherit; }
+textarea { min-height: 220px; font-size: 13px; line-height: 1.6; }
+button { padding: 10px 20px; border: none; border-radius: 8px; background: #7f0909; color: #fff; font-size: 15px; cursor: pointer; margin-top: 12px; }
+button.ghost { background: #eee; color: #333; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row > div { flex: 1; min-width: 140px; }
+.msg-row { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; font-size: 14px; line-height: 1.5; }
+.msg-row .who { font-weight: 600; color: #7f0909; }
+.msg-row .who.u { color: #2e7d32; }
+.msg-row .t { color: #aaa; font-size: 12px; margin-left: 6px; }
+.hidden { display: none; }
+.ok { color: #2e7d32; font-size: 14px; margin-left: 10px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tabs button { margin: 0; background: #eee; color: #333; padding: 8px 14px; }
+.tabs button.active { background: #7f0909; color: #fff; }
+.usage { font-size: 14px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💬 AI 伙伴 · 家长后台</h1>
+
+  <div id="loginCard" class="card">
+    <label>请输入家长 PIN 码</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="默认 1234，登录后请修改">
+    <button onclick="login()">进入</button><span id="loginErr" class="ok" style="color:#c62828"></span>
+  </div>
+
+  <div id="panel" class="hidden">
+
+    <div class="card">
+      <h2 style="margin-top:0">⏰ 使用限制</h2>
+      <div class="row">
+        <div><label>开关</label>
+          <select id="tl_enabled"><option value="true">开启</option><option value="false">关闭</option></select></div>
+        <div><label>每天最多聊（分钟）</label><input id="tl_minutes" type="number" min="5"></div>
+        <div><label>允许开始时间</label><input id="tl_start" type="time"></div>
+        <div><label>允许结束时间</label><input id="tl_end" type="time"></div>
+      </div>
+      <h2>🧠 AI 伙伴的大脑</h2>
+      <div class="row">
+        <div><label>当前使用</label>
+          <select id="br_provider">
+            <option value="local">本地模型（免费，数据不出门）</option>
+            <option value="claude">Claude API（更聪明，按量付费）</option>
+          </select></div>
+        <div><label>Claude API 地址（中转）</label><input id="br_base" placeholder="https://…"></div>
+        <div><label>Claude API Key（留空=不修改）</label><input id="br_key" type="password" placeholder="已保存则留空"></div>
+      </div>
+      <h2>🔊 语音引擎</h2>
+      <div class="row">
+        <div><label>当前使用</label>
+          <select id="v_provider">
+            <option value="local">本地克隆（免费，较慢）</option>
+            <option value="volcano">火山引擎（秒回，按字数计费）</option>
+          </select></div>
+        <div><label>火山 APP ID</label><input id="vo_appid" placeholder="火山控制台的 APP ID"></div>
+        <div><label>火山 Access Token（留空=不修改）</label><input id="vo_token" type="password" placeholder="从火山控制台复制"></div>
+        <div><label>火山 声音ID</label><input id="vo_voice" placeholder="如 S_xxxxx"></div>
+      </div>
+      <h2>🔐 修改 PIN</h2>
+      <input id="new_pin" type="password" placeholder="留空=不修改">
+      <h2>🗣 语音语速</h2>
+      <input id="v_speed" type="number" step="0.05" min="0.6" max="1.5">
+      <button onclick="saveSettings()">保存设置</button><span id="saveOk" class="ok"></span>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">📝 AI 伙伴的设定（改完立即生效）</h2>
+      <div class="tabs">
+        <button data-m="persona" class="active" onclick="pickMem(this)">人设</button>
+        <button data-m="safety" onclick="pickMem(this)">安全规则</button>
+        <button data-m="memory" onclick="pickMem(this)">记忆档案</button>
+        <button data-m="style" onclick="pickMem(this)">风格范本</button>
+      </div>
+      <textarea id="memText"></textarea>
+      <button onclick="saveMem()">保存这一页</button><span id="memOk" class="ok"></span>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">💬 聊天记录查看</h2>
+      <label>选择日期</label>
+      <input id="histDate" type="date" onchange="loadHist()">
+      <div id="histList" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">💰 实时用量与账单</h2>
+      <div id="bill" class="usage" style="line-height:2"></div>
+      <h2>📊 最近14天使用量</h2>
+      <div id="usage" class="usage"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let token = sessionStorage.getItem('ronAdmin') || '';
+const $ = id => document.getElementById(id);
+const H = () => ({ 'Content-Type': 'application/json', 'x-admin-token': token });
+
+async function login() {
+  const r = await fetch('/api/admin/login', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pin: $('pin').value }) });
+  if (!r.ok) { $('loginErr').textContent = 'PIN 不对'; return; }
+  token = (await r.json()).token;
+  sessionStorage.setItem('ronAdmin', token);
+  showPanel();
+}
+
+async function showPanel() {
+  const r = await fetch('/api/admin/settings', { headers: H() });
+  if (!r.ok) { sessionStorage.removeItem('ronAdmin'); return; }
+  const cfg = await r.json();
+  $('loginCard').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  $('tl_enabled').value = String(cfg.time_limits.enabled);
+  $('tl_minutes').value = cfg.time_limits.daily_minutes;
+  $('tl_start').value = cfg.time_limits.allowed_start;
+  $('tl_end').value = cfg.time_limits.allowed_end;
+  $('br_provider').value = cfg.brain.provider;
+  $('br_base').value = cfg.brain.claude_base_url || '';
+  $('v_speed').value = cfg.voice.speed;
+  $('v_provider').value = cfg.voice.provider || 'local';
+  const vo = cfg.voice.volcano || {};
+  $('vo_appid').value = vo.appid || '';
+  $('vo_voice').value = vo.voice_type || '';
+  const _n = new Date();
+  $('histDate').value = `${_n.getFullYear()}-${String(_n.getMonth()+1).padStart(2,'0')}-${String(_n.getDate()).padStart(2,'0')}`;
+  loadMem('persona'); loadHist(); loadUsage();
+}
+
+async function saveSettings() {
+  const s = {
+    time_limits: { enabled: $('tl_enabled').value === 'true',
+      daily_minutes: +$('tl_minutes').value,
+      allowed_start: $('tl_start').value, allowed_end: $('tl_end').value },
+    brain: { provider: $('br_provider').value,
+      claude_base_url: $('br_base').value, claude_api_key: $('br_key').value },
+    voice: { speed: +$('v_speed').value,
+      provider: $('v_provider').value,
+      volcano: { appid: $('vo_appid').value.trim(),
+        token: $('vo_token').value.trim(),
+        voice_type: $('vo_voice').value.trim(),
+        cluster: 'volcano_icl' } }
+  };
+  if ($('new_pin').value) s.pin = $('new_pin').value;
+  const r = await fetch('/api/admin/settings', { method: 'POST', headers: H(),
+    body: JSON.stringify({ settings: s }) });
+  $('saveOk').textContent = r.ok ? '✓ 已保存' : '保存失败';
+  if (s.pin && r.ok) { token = ''; sessionStorage.removeItem('ronAdmin'); location.reload(); }
+  setTimeout(() => $('saveOk').textContent = '', 2500);
+}
+
+let curMem = 'persona';
+function pickMem(btn) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadMem(btn.dataset.m);
+}
+async function loadMem(name) {
+  curMem = name;
+  const r = await fetch('/api/admin/memory/' + name, { headers: H() }).then(r => r.json());
+  $('memText').value = r.content;
+}
+async function saveMem() {
+  const r = await fetch('/api/admin/memory/' + curMem, { method: 'POST', headers: H(),
+    body: JSON.stringify({ content: $('memText').value }) });
+  $('memOk').textContent = r.ok ? '✓ 已保存' : '保存失败';
+  setTimeout(() => $('memOk').textContent = '', 2500);
+}
+
+async function loadHist() {
+  const rows = await fetch('/api/admin/history?date=' + $('histDate').value,
+    { headers: H() }).then(r => r.json());
+  $('histList').innerHTML = rows.length ? rows.map(m =>
+    `<div class="msg-row"><span class="who ${m.role === 'user' ? 'u' : ''}">${m.role === 'user' ? '👧 孩子' : '💬 AI 伙伴'}</span><span class="t">${m.ts.slice(11, 16)}${m.kind === 'voice' ? ' 🎤' : ''}</span><br>${m.content.replace(/</g, '&lt;')}</div>`
+  ).join('') : '<div style="color:#999;font-size:14px">这一天没有聊天记录</div>';
+}
+
+async function loadUsage() {
+  const u = await fetch('/api/admin/usage', { headers: H() }).then(r => r.json());
+  const v = u.voice, pct = Math.min(100, Math.round(v.total_chars / v.free_quota * 100));
+  $('bill').innerHTML = `
+    <b>今天</b>：孩子聊了 ${u.today.minutes} 分钟 · ${u.today.messages} 条消息<br>
+    <b>AI 伙伴语音（火山引擎）</b>：今日 ${v.today_chars} 字 ｜ 本月 ${v.month_chars} 字 ｜ 累计 ${v.total_chars} 字<br>
+    <b>免费额度</b>：还剩 <b style="color:${v.free_left>3000?'#2e7d32':'#c62828'}">${v.free_left}</b> / ${v.free_quota} 字
+    <div style="background:#eee;border-radius:6px;height:10px;margin:6px 0">
+      <div style="background:${pct<80?'#7f0909':'#c62828'};width:${pct}%;height:10px;border-radius:6px"></div>
+    </div>
+    <b>本月预估费用</b>：¥${v.est_cost_month}（免费额度内为 ¥0）<br>
+    <span style="font-size:12px;color:#999">${v.note}</span>`;
+  $('usage').innerHTML = u.daily.map(r => `${r.date}：${r.messages} 条消息`).join('<br>') || '暂无数据';
+}
+
+if (token) showPanel();
+</script>
+</body>
+</html>

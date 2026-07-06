@@ -1,0 +1,16 @@
+# ===== 核心（必装）/ core =====
+fastapi
+uvicorn[standard]
+requests
+pydantic
+python-multipart          # 网页上传语音文件用 / for audio upload
+
+# ===== 语音功能（可选）/ voice features (optional) =====
+# 需要语音条 / 通话时才装：
+# soundfile
+# numpy
+# mlx-whisper              # 语音转文字（仅 Apple Silicon）/ speech-to-text (Apple Silicon only)
+# f5-tts                   # 本地语音合成（较重）/ local TTS (heavy)
+
+# ===== 工具（可选）/ tools (optional) =====
+# Pillow                   # tools/set_avatar.sh 设置头像用 / for avatar tool

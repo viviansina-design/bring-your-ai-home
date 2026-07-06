@@ -1,0 +1,42 @@
+{
+  "_comment": "复制本文件为 app/config.json 再填写；config.json 已被 .gitignore 忽略，不会上传。/ Copy this to app/config.json and fill in; config.json is gitignored.",
+
+  "companion_name": "小伙伴",
+  "companion_name_en": "Buddy",
+  "user_name": "宝贝",
+
+  "pin": "1234",
+
+  "brain": {
+    "provider": "local",
+    "local_model": "qwen3:8b",
+    "claude_api_key": "",
+    "claude_base_url": "",
+    "claude_model": "claude-sonnet-5"
+  },
+
+  "voice": {
+    "provider": "none",
+    "ref_wav": "",
+    "ref_text": "",
+    "speed": 1,
+    "auto_tts_for_text": false,
+    "steps": 8,
+    "volcano": {
+      "appid": "",
+      "token": "",
+      "voice_type": "",
+      "cluster": "volcano_icl"
+    }
+  },
+
+  "time_limits": {
+    "enabled": false,
+    "daily_minutes": 60,
+    "allowed_start": "08:00",
+    "allowed_end": "20:30"
+  },
+
+  "history_turns": 12,
+  "remember_every": 20
+}
