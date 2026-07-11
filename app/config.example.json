@@ -8,8 +8,11 @@
   "pin": "1234",
 
   "brain": {
+    "_comment": "provider 可选: local(本地Ollama) / doubao(火山方舟豆包模型) / claude(Claude API)。云端失败自动回落本地。",
     "provider": "local",
     "local_model": "qwen3:8b",
+    "doubao_api_key": "",
+    "doubao_model": "",
     "claude_api_key": "",
     "claude_base_url": "",
     "claude_model": "claude-sonnet-5"

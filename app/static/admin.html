@@ -56,8 +56,11 @@ button.ghost { background: #eee; color: #333; }
         <div><label>当前使用</label>
           <select id="br_provider">
             <option value="local">本地模型（免费，数据不出门）</option>
+            <option value="doubao">豆包大脑（原装模型 · 按量付费）</option>
             <option value="claude">Claude API（更聪明，按量付费）</option>
           </select></div>
+        <div><label>豆包 API Key（留空=不修改）</label><input id="br_dbkey" type="password" placeholder="火山方舟控制台创建"></div>
+        <div><label>豆包模型 ID</label><input id="br_dbmodel" placeholder="如 doubao-seed-2-1-turbo-…"></div>
         <div><label>Claude API 地址（中转）</label><input id="br_base" placeholder="https://…"></div>
         <div><label>Claude API Key（留空=不修改）</label><input id="br_key" type="password" placeholder="已保存则留空"></div>
       </div>
@@ -134,6 +137,7 @@ async function showPanel() {
   $('tl_end').value = cfg.time_limits.allowed_end;
   $('br_provider').value = cfg.brain.provider;
   $('br_base').value = cfg.brain.claude_base_url || '';
+  $('br_dbmodel').value = cfg.brain.doubao_model || '';
   $('v_speed').value = cfg.voice.speed;
   $('v_provider').value = cfg.voice.provider || 'local';
   const vo = cfg.voice.volcano || {};
@@ -150,6 +154,7 @@ async function saveSettings() {
       daily_minutes: +$('tl_minutes').value,
       allowed_start: $('tl_start').value, allowed_end: $('tl_end').value },
     brain: { provider: $('br_provider').value,
+      doubao_api_key: $('br_dbkey').value, doubao_model: $('br_dbmodel').value.trim(),
       claude_base_url: $('br_base').value, claude_api_key: $('br_key').value },
     voice: { speed: +$('v_speed').value,
       provider: $('v_provider').value,

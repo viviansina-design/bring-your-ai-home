@@ -526,8 +526,16 @@ def admin_login(inp: LoginIn):
 @app.get("/api/admin/settings")
 def admin_get_settings(x_admin_token: str = Header("")):
     require_admin(x_admin_token)
-    cfg = load_cfg()
+    import copy as _copy
+    cfg = _copy.deepcopy(load_cfg())
     cfg["brain"]["claude_api_key_set"] = bool(cfg["brain"].get("claude_api_key"))
+    cfg["brain"]["doubao_api_key_set"] = bool(cfg["brain"].get("doubao_api_key"))
+    # 密钥绝不回传浏览器（"留空=不修改"机制不受影响）
+    cfg["brain"].pop("claude_api_key", None)
+    cfg["brain"].pop("doubao_api_key", None)
+    if isinstance(cfg.get("voice", {}).get("volcano"), dict):
+        cfg["voice"]["volcano"].pop("token", None)
+    cfg.pop("pin", None)
     return cfg
 
 
@@ -546,7 +554,7 @@ def admin_set_settings(inp: SettingsIn, x_admin_token: str = Header("")):
     for section in ("brain", "voice", "time_limits"):
         if section in new:
             for k, v in new[section].items():
-                if k == "claude_api_key" and v == "":
+                if k in ("claude_api_key", "doubao_api_key") and v == "":
                     continue  # 空值表示不修改已保存的key
                 if k == "volcano" and isinstance(v, dict):
                     vol = cfg.setdefault(section, {}).setdefault("volcano", {})

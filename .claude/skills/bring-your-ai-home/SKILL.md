@@ -25,7 +25,7 @@ description: 帮用户把一个 AI 陪伴（聊天机器人 / 平台智能体）
 ### 第 1 步：本地大脑（必做）
 - 装 [Ollama](https://ollama.com)，`ollama pull qwen3:8b`（内存≥16G 可 `qwen3:14b`，更聪明）。
 - 关键性能点：调用时传 `"think": false` 和 `"keep_alive"`，速度快很多（模板 `app/brain.py` 已处理）。
-- 也支持切换到中转的 Claude API（`app/config.json` 的 `brain.provider="claude"`），适合电脑跑不动大模型时。
+- 想要"原装大脑"：如果用户复刻的是豆包上的智能体，推荐接**火山方舟的 Doubao 模型**（`brain.provider="doubao"` + `doubao_api_key` + `doubao_model`，开通送免费额度），最像原来的它；也支持中转 Claude API（`brain.provider="claude"`）。提醒用户：云端大脑聊天内容会上云，本地模型才 100% 私有；云端失败自动回落本地。
 
 ### 第 2 步：人设与安全（必做）
 - 复制 `persona/*.example.md` 为去掉 `.example` 的真实文件。

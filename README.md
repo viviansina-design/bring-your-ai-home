@@ -90,6 +90,26 @@ bash start.sh
 - **记忆搬家**：把旧平台导出的聊天记录放进 `tools/chat_logs/`，运行 `python tools/distill.py` 自动提炼成"记忆档案"
 - **声音克隆**：见 [docs/SETUP.md](docs/SETUP.md) 的声音章节（火山引擎 / 本地 F5-TTS 两种方案）
 
+### 🍡 想用豆包同款模型？（原装大脑）
+
+如果你复刻的智能体原来在豆包上，可以直接用**豆包背后的大模型**（火山方舟 API），聊起来最接近原来的它：
+
+1. 打开 [火山方舟控制台](https://console.volcengine.com/ark) → 「开通管理」开通一个 Doubao 模型（推荐 Doubao-Seed-2.1-turbo，**开通送几百万 tokens 免费额度**）
+2. 「API Key 管理」创建一个 API Key；在模型详情页复制**模型 ID**（形如 `doubao-seed-2-1-turbo-xxxxxx`）
+3. 填进 `app/config.json`：
+   ```json
+   "brain": { "provider": "doubao", "doubao_api_key": "你的Key", "doubao_model": "模型ID" }
+   ```
+   或直接在**家长后台**下拉选「豆包大脑」填入，保存即生效。
+4. 说明：豆包/Claude 等云端大脑**很聪明但聊天内容会发给云端**；本地模型完全私有但较笨。可随时在后台切换。云端失败会自动回落本地，聊天不中断。
+
+### 🪟 Windows 用户
+
+核心功能（打字聊天 + 豆包/本地大脑 + 火山语音合成）在 Windows 上都能跑，两个注意点：
+
+- `start.sh` 是 Mac 脚本，Windows 直接手动启动：`cd app && uvicorn server:app --host 0.0.0.0 --port 8434`
+- **语音转文字**用的 `mlx-whisper` 是 Apple 芯片专属；Windows 请换成 [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper)（把 `server.py` 里 `transcribe()` 换个实现即可——**让 Cursor / Claude Code 帮你改，一句话的事**："把这个项目的语音识别从 mlx-whisper 换成 faster-whisper"）
+
 ### 🤖 配套的 Claude Code Skill
 
 不想自己敲命令？本仓库自带一个 [Claude Code](https://claude.com/claude-code) 技能：把仓库交给 Claude Code，说一句"帮我把我的 AI 伙伴搬到本地"，它会一步步引导你装模型、配人设、搬记忆、克隆声音。见 [`.claude/skills/bring-your-ai-home/SKILL.md`](.claude/skills/bring-your-ai-home/SKILL.md)。
